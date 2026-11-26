@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ledgermatch_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ledgermatch
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ledgermatch_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ledgermatch"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ledgermatch_data:
